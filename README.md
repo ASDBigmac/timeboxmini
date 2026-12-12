@@ -29,6 +29,8 @@ You can run timebox.py to test that communication with the timebox is working.
 
 timebox_mqtt_daemon.py is a daemon that listens for command on a mqtt topic and send commands to the timebox mini accordingly.
 
+timebox_pv_daemon.py combines timebox_mqtt_daemon.py and timebox_pv.py in a single process with one mqtt connection: it handles the commands on timebox/in and additionally subscribes to the FHEM PV topics (see FHEM_TOPICS in the file) to show battery/PV/grid status automatically.
+
 
 ### 2. Integration with jeedom
 I use a daemon instead of a simple script, because when the script ends, connection to the timebox is closed and as a result the bluetooth icon on the timebox keeps blinking during several seconds...
@@ -113,5 +115,5 @@ The following cron job, ensure that the daemon is running :
 
 ```
 # Check is daemon is running, if not, run it
-*/10 * * *  DIR="/root/timeboxmini/package/";PY="${DIR}/timebox_mqtt_daemon.py";APP="/usr/bin/python3 $PY";test -e "$PY"&&cd $DIR&&(pgrep -f "$APP">/dev/null||${APP}>/dev/null 2>&1)
+*/10 * * *  DIR="/root/timeboxmini/package/";PY="${DIR}/timebox_pv_daemon.py";APP="/usr/bin/python3 $PY";test -e "$PY"&&cd $DIR&&(pgrep -f "$APP">/dev/null||${APP}>/dev/null 2>&1)
 ```
