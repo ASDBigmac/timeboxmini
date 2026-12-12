@@ -16,10 +16,10 @@ On debian : `apt-get install bluetooth`
 
 To check that the dongle is working properly : `blescan`
 
-Python requirements (see requirements.txt) : `pip install -r requirements.txt`. A C compiler & bluetooth dev headers are required, on debian : `apt install libbluetooth-dev build-essential`
+Python 3.x is required (tested with 3.14). Python requirements (see requirements.txt) : `pip3 install -r requirements.txt`. A C compiler, Python 3 dev headers & bluetooth dev headers are required, on debian : `apt install python3-dev libbluetooth-dev build-essential`
 
 ```
-apt-get install libboost-thread1.62.0 build-essential libbluetooth-dev libglib2.0-dev glibc-dev bluez bluez-tools bluetooth libbluetooth3 libboost-python-dev 
+apt-get install python3-dev build-essential libbluetooth-dev bluez bluetooth
 ```
 
 ### 1. Quick start
@@ -101,7 +101,7 @@ Commands accepted by the mqtt daemon :
 	
 	
 ```	
-Color name : http://pillow.readthedocs.io/en/3.1.x/reference/ImageColor.html#module-PIL.ImageColor
+Color name : https://pillow.readthedocs.io/en/stable/reference/ImageColor.html
 Hexadecimal color specifiers, given as #rgb or #rrggbb. For example, #ff0000 specifies pure red.
 Common HTML color names
 4 LSB bits are dropped for each color channel 
@@ -113,5 +113,5 @@ The following cron job, ensure that the daemon is running :
 
 ```
 # Check is daemon is running, if not, run it
-*/10 * * *  DIR="/root/timeboxmini/package/";PY="${DIR}/timebox_mqtt_daemon.py";APP="/usr/bin/python $PY";test -e "$PY"&&cd $DIR&&(pgrep -f "$APP">/dev/null||${APP}>/dev/null 2>&1)
+*/10 * * *  DIR="/root/timeboxmini/package/";PY="${DIR}/timebox_mqtt_daemon.py";APP="/usr/bin/python3 $PY";test -e "$PY"&&cd $DIR&&(pgrep -f "$APP">/dev/null||${APP}>/dev/null 2>&1)
 ```
