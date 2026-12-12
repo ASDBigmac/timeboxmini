@@ -124,6 +124,9 @@ def handle_action(payload, payload_response):
             t.show_text(text, font=config.font, speed=payload['speed'])
         else:
             t.show_text(text, font=config.font)
+        # Nach dem Lauftext 1s warten, dann Uhr in der Farbe des letzten Text-Segments
+        time.sleep(1)
+        t.show_clock(text[-1][1])
     elif action=='ack' or action=='exception':
         return None
     else:
