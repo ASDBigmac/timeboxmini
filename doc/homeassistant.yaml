@@ -1,0 +1,58 @@
+# Home Assistant Anbindung an timebox_pv_daemon.py via MQTT.
+# Voraussetzung: MQTT-Integration in HA aktiv, Broker = config.mqtt_server.
+#
+# Der Daemon hört auf "timebox/in" und antwortet auf "timebox/out".
+
+mqtt:
+  # Status/Rückmeldung des Daemons als Sensor
+  sensor:
+    - name: "Timebox Antwort"
+      state_topic: "timebox/out"
+      value_template: "{{ value_json.action }}"
+      json_attributes_topic: "timebox/out"
+      json_attributes_template: "{{ value_json | tojson }}"
+
+  # Lauftext an die Uhr (Text-Feld in HA, sendet JSON auf timebox/in)
+  text:
+    - name: "Timebox Text"
+      command_topic: "timebox/in"
+      command_template: '{"action": "show_text", "speed": 20, "text": [["{{ value }}", "cyan"]]}'
+      max: 100
+
+  # Uhrfarbe als Dropdown
+  select:
+    - name: "Timebox Uhrfarbe"
+      command_topic: "timebox/in"
+      command_template: '{"action": "show_clock", "color": "{{ value }}"}'
+      options:
+        - gold
+        - green
+        - blue
+        - red
+        - darkred
+        - white
+
+  # Feste Befehle als Buttons
+  button:
+    - name: "Timebox Uhr an"
+      command_topic: "timebox/in"
+      payload_press: '{"action": "show_clock"}'
+    - name: "Timebox Uhr stellen"
+      command_topic: "timebox/in"
+      payload_press: '{"action": "set_clock"}'
+    - name: "Timebox PV-Text (rot/gelb)"
+      command_topic: "timebox/in"
+      payload_press: '{"action": "show_text", "speed": 20, "text": [["  Draw:25W ", "red"], ["BAT:55%", "yellow"]]}'
+
+# Beispiel-Automation: Temperatur auf die Uhr schicken
+# automation:
+#   - alias: "Temperatur auf Timebox"
+#     trigger:
+#       - platform: state
+#         entity_id: sensor.aussentemperatur
+#     action:
+#       - service: mqtt.publish
+#         data:
+#           topic: "timebox/in"
+#           payload: >-
+#             {"action": "show_text", "speed": 20, "text": [["{{ states('sensor.aussentemperatur') }} C", "green"]]}

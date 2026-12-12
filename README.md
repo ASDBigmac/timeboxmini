@@ -110,6 +110,10 @@ Common HTML color names
 ```
 
 
+### 3. Home Assistant
+See `doc/homeassistant.yaml` for MQTT discovery entities (text field, color select,
+buttons) and an automation example. The daemon answers on `timebox/out`.
+
 ### Cron
 The following cron job, ensure that the daemon is running :
 
