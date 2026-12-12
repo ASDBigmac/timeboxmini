@@ -1,9 +1,10 @@
+#!/usr/bin/env python3
 import timebox
 import paho.mqtt.client as mqtt
 import config
 import time
 import base64
-import StringIO
+import io
 import json
 import ast
 import datetime
@@ -64,7 +65,7 @@ def on_connect(client, userdata, flags, rc):
 def on_message(client, userdata, msg):
     payload = msg.payload.decode('utf-8', errors='replace')
     logging.debug(msg.topic+" "+payload)
-    payload_response = {'time': str(datetime.datetime.now())}
+    payload_response = {'time': str(datetime.datetime.now()+datetime.timedelta(hours=1) ) }
     try:
         payload = ast.literal_eval(payload) # Safe to unserialize untrusted data with this
         if 'id' in payload:
@@ -77,6 +78,8 @@ def on_message(client, userdata, msg):
             if 'color' in payload:
                 color = payload['color']
             t.show_clock(color)
+        elif action=="set_clock":
+                t.set_time(time=datetime.datetime.now()+datetime.timedelta(hours=1))
         elif action=='show_static_image' or action=='show_animated_image':
             if 'path' in payload:
                 path = os.path.normpath(payload['path'])
@@ -93,7 +96,7 @@ def on_message(client, userdata, msg):
             elif 'data' in payload:
                 #Base64 encoded git or png data
                 data = base64.b64decode(payload['data'])
-                data = StringIO.StringIO(data)
+                data = io.BytesIO(data)
                 if action=='show_static_image':
                     t.show_static_image(data)
                 else:
@@ -136,5 +139,5 @@ if __name__ == '__main__':
             time.sleep(10)
             continue
         break
-    t.set_time()
+    t.set_time(time=datetime.datetime.now()+datetime.timedelta(hours=1) )
     client.loop_forever()

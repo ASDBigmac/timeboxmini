@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 # -*- coding: latin-1 -*-
 from PIL import Image
 from PIL import ImageDraw
@@ -119,7 +119,11 @@ def draw_text_to_image(text, color="red", size=(0,11), empty_start=True, empty_e
     else:
         fn = font
     draw_txt = ImageDraw.Draw(create_default_image())
-    width, height = draw_txt.textsize(text, font=fn)
+    try:
+        bbox = draw_txt.textbbox((0, 0), text, font=fn)
+        width, height = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    except AttributeError:
+        width, height = draw_txt.textsize(text, font=fn)
     del draw_txt
     if empty_start:
         width += size[1]
@@ -194,7 +198,6 @@ def getFrames(im):
 
     p = im.getpalette()
     last_frame = im.convert('RGBA')
-
     try:
         while True:
             '''

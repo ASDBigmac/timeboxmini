@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 # -*- coding: latin-1 -*-
 """Provides class TimeBox that encapsulates the TimeBox communication."""
 
@@ -42,10 +42,11 @@ class TimeBox:
 
     socket = None
     messages = None
-    message_buf = []
+    message_buf = bytearray()
 
     def __init__(self):
         self.messages = TimeBoxMessages()
+        self.message_buf = bytearray()
 
 
     def show_text(self, txt, speed=20, font=None):
@@ -74,7 +75,7 @@ class TimeBox:
         for i, s in enumerate(slices):
             # s.save("./debug/%s.bmp"%i)
             imgs.append(build_img(s))
-        print len(imgs)
+        print((len(imgs)))
         self.set_dynamic_images(imgs)
 
     def show_static_image(self, path):
@@ -112,7 +113,7 @@ class TimeBox:
         """Send raw payload to the TimeBox. (Will be escaped, checksumed and
         messaged between 0x01 and 0x02."""
         msg = self.messages.make_message(payload)
-        return self.socket.send(str(bytearray(msg)))
+        return self.socket.send(bytes(msg))
 
     def set_time(self, time=None):
       if not time:
@@ -182,7 +183,7 @@ class TimeBox:
     def set_static_image(self, image):
         """Set the image on the TimeBox"""
         msg = self.messages.static_image_message(image)
-        self.socket.send(str(bytearray((msg))))
+        self.socket.send(bytes(msg))
 
     def set_dynamic_images(self, images, frame_delay=1):
         """Set the image on the TimeBox"""
@@ -190,7 +191,7 @@ class TimeBox:
         for img in images:
             msg = self.messages.dynamic_image_message(img, fnum, frame_delay)
             fnum = fnum + 1
-            self.socket.send(str(bytearray((msg))))
+            self.socket.send(bytes(msg))
 
     def show_temperature(self, color=None):
         """Show temperature on the TimeBox in Celsius"""
